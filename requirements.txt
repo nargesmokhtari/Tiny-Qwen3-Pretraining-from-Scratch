@@ -1,4 +1,4 @@
-# Proposed pinned environment; CUDA PyTorch must be installed separately (>=2.5).
+# CUDA PyTorch must be installed separately (>=2.5).
 transformers==4.57.3
 datasets==4.4.1
 peft==0.18.0
