@@ -41,16 +41,7 @@ Dataset: [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu
 
 The second experiment uses [Qwen3-0.6B-Base](https://huggingface.co/Qwen/Qwen3-0.6B-Base) and [GSM8K](https://huggingface.co/datasets/openai/gsm8k).
 
-```mermaid
-flowchart TD
-    A[Qwen3-0.6B-Base] --> B[LoRA supervised fine-tuning]
-    B --> C[Merge SFT adapter]
-    C --> D[Attach new LoRA adapter]
-    C --> E[Frozen SFT reference policy]
-    D --> F[GRPO updates]
-    E --> F
-    F --> G[Greedy GSM8K evaluation]
-```
+
 
 - **SFT:** answer-only cross-entropy, LoRA rank 32, three epochs, effective batch size 16.
 - **GRPO:** a manually implemented rollout and policy update loop (without TRL), group-normalized binary rewards, asymmetric PPO-style clipping and KL regularization against the merged SFT reference model.
@@ -67,25 +58,8 @@ flowchart TD
 | Lower / upper clipping thresholds | 0.20 / 0.28 |
 | Maximum rollout steps | 150 |
 
-The reward requires a correct numeric answer following the `####` marker. Evaluation additionally accepts a fallback numeric extraction, so reward and evaluation accuracy are not identical metrics.
+The reward requires a correct numeric answer. Evaluation additionally accepts a fallback numeric extraction, so reward and evaluation accuracy are not identical metrics.
 
-## Preliminary results and status
-
-The saved pretraining notebook includes the following early-run observations:
-
-| Metric | Recorded value |
-| --- | ---: |
-| Training loss at step 250 | 6.318 |
-| Validation loss at step 250 | 6.324 |
-| Approximate throughput | 7.5k tokens/s |
-
-![Recorded early pretraining loss](results/pretraining_loss.png)
-
-[Training metrics (CSV)](results/pretraining_metrics.csv) · [Validation metrics (CSV)](results/validation_metrics.csv) · [Original training log](results/pretraining_log.txt)
-
-The first logged loss was 11.825 at step 10. At step 250, the loop had processed 16,384,000 tokens (250 × 65,536), about 3.28% of the planned steps. The saved log does not include step 170; no value has been imputed. Only one validation loss is recorded. Training loss is a per-step measurement, not an average of the entire run. The data were prepared to 500M training tokens, but this does not imply the model was trained on all 500M tokens. Randomly sampled windows may overlap.
-
-These are intermediate results, not final pretraining performance. The post-training notebook contains implementation and evaluation code but no saved execution results; final SFT/GRPO accuracy and trained weights are not reported here. Periodic test-set evaluation is exploratory; a separate validation split is preferable for model selection.
 
 ## Quick start
 
@@ -106,15 +80,6 @@ python -m pip install -r requirements.txt
 
 The pinned package versions are a proposed reproducibility environment, not the recovered versions of the historical run. The revised notebooks have been statically checked but this dependency combination and GPU training have not been executed end to end. Runtime package versions are printed in both notebooks. Dataset/model revisions are not pinned, and CUDA kernels and resumed random sampling may be nondeterministic.
 
-### Outputs
-
-| Experiment | Runtime output |
-| --- | --- |
-| Pretraining | Binary data, optimizer/model checkpoint, log.txt, pretraining_loss.png |
-| SFT | Adapter checkpoints, sft_history.json, sft_loss.png |
-| GRPO | Adapter checkpoints, hist.json, grpo_curves.png, evaluation.json, merged_fp16/ |
-
-SFT and GRPO are compared on the same first 300 test examples; full-test GRPO accuracy is reported separately. The periodic test subset is exploratory and should not be used for model selection in a formal benchmark. Uniform-reward groups are skipped by the implemented GRPO variant. The clipping diagnostic reports ratios outside the asymmetric clipping interval, not necessarily every token whose objective is clipped.
 
 ## Repository structure
 
@@ -122,18 +87,9 @@ SFT and GRPO are compared on the same first 300 test examples; full-test GRPO ac
 .
 ├── README.md
 ├── requirements.txt
-├── CITATION.cff
-├── .gitignore
 ├── notebooks/
 │   ├── pretrain_tiny_qwen3.ipynb
 │   └── qwen3_sft_grpo_gsm8k.ipynb
-├── results/
-│   ├── pretraining_metrics.csv
-│   ├── validation_metrics.csv
-│   ├── pretraining_log.txt
-│   └── pretraining_loss.png
-└── scripts/
-    └── validate_notebooks.py
 ```
 
 ## Static validation
@@ -153,11 +109,3 @@ This checks Python syntax (excluding notebook shell and magic commands), noteboo
 - [DeepSeekMath / GRPO](https://arxiv.org/abs/2402.03300)
 - [LoRA](https://arxiv.org/abs/2106.09685)
 - [DAPO](https://arxiv.org/abs/2503.14476) (asymmetric clipping inspiration)
-
-This is an independent experimental implementation, not an official Qwen release.
-
-## Author and license
-
-**Narges Mokhtari** — [GitHub](https://github.com/nargesmokhtari)
-
-A repository license has not yet been selected by the author. Third-party models, libraries and datasets retain their respective licenses and terms. Review these and any third-party code provenance before public release; no redistribution permission is implied by this README.
