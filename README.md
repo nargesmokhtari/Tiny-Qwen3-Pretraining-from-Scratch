@@ -92,14 +92,6 @@ The pinned package versions are a proposed reproducibility environment, not the 
 │   └── qwen3_sft_grpo_gsm8k.ipynb
 ```
 
-## Static validation
-
-```bash
-python scripts/validate_notebooks.py
-```
-
-This checks Python syntax (excluding notebook shell and magic commands), notebook structure, and that no stale execution outputs are embedded. It is not a GPU execution test. A GitHub Actions workflow runs this check on pushes and pull requests.
-
 ## References and attribution
 
 - [Qwen3 technical report](https://arxiv.org/abs/2505.09388)
